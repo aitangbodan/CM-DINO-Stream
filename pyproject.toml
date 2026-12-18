@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cm-dino-stream"
+version = "1.0.0"
+description = "Cross-modal DINOv3 stream for river surface velocimetry: training, self-training, measurement-aware inference and evaluation."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "PyYAML>=6.0",
+  "Pillow>=10.0",
+  "torch>=2.2",
+]
+
+[project.optional-dependencies]
+dino = ["timm>=1.0"]
+plot = ["matplotlib>=3.7"]
+
+[tool.setuptools.packages.find]
+include = ["cm_dino_stream*"]

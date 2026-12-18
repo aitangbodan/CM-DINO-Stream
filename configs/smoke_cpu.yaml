@@ -1,0 +1,61 @@
+seed: 42
+device: cpu
+
+data:
+  tile_size: 64
+  num_workers: 0
+  source_train_manifest: data/demo/source_train.jsonl
+  source_val_manifest: data/demo/source_val.jsonl
+  source_test_manifest: data/demo/source_test.jsonl
+  target_train_manifest: data/demo/target_unlabeled.jsonl
+  target_test_manifest: data/demo/target_test.jsonl
+
+model:
+  backbone:
+    type: tiny_vit
+    patch_size: 14
+    embed_dim: 32
+    depth: 2
+    num_heads: 2
+    max_grid: 48
+  cnn_base: 16
+  fuse_dim: 32
+  fusion_heads: 2
+  dropout: 0.0
+  branches:
+    S: 2.0
+    M: 1.0
+    H: 0.5
+
+losses:
+  lambda_c: 0.3
+  lambda_m: 0.5
+  consistency_norm: l1
+  fb_iterations: 8
+
+screening:
+  # Synthetic demo uses a full-channel power-law profile, whose lateral-gradient CV
+  # intentionally exceeds the field criterion (CV_lat <= 0.3). The criterion is unit-tested
+  # in tests/test_units.py and is enabled in configs/water_a100.yaml.
+  enabled: false
+
+scheduler:
+  sigma_n: 0.2
+  beta: 0.0125
+  latency_budget_ms: 16.6
+  branch_latencies_ms:
+    S: 6.0
+    M: 9.5
+    H: 15.0
+  flow_iterations: 8
+
+train:
+  source_epochs: 2
+  self_epochs: 1
+  batch_size: 2
+  lr: 0.002
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  output_dir: outputs/smoke
+  source_ckpt: outputs/smoke/source.pt
+  target_ckpt: outputs/smoke/target.pt

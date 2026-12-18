@@ -1,0 +1,9 @@
+# CM-DINO-Stream project dependencies
+numpy>=1.24
+PyYAML>=6.0
+Pillow>=10.0
+torch>=2.2
+# Optional for the real DINOv3 ViT-B/14 backbone:
+# timm>=1.0
+# Optional for plotting/notebooks:
+# matplotlib>=3.7

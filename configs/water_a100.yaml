@@ -1,0 +1,62 @@
+seed: 42
+device: cuda
+
+# Real-experiment configuration following Section 4.2 of the manuscript.
+# Put the Hohai/Belgium/CDJJB manifests under data/field/ (see README.md for the manifest schema).
+data:
+  tile_size: 320
+  num_workers: 4
+  source_train_manifest: data/field/source_train.jsonl
+  source_val_manifest: data/field/source_val.jsonl
+  source_test_manifest: data/field/source_test.jsonl
+  target_train_manifest: data/field/target_unlabeled.jsonl
+  target_test_manifest: data/field/target_test.jsonl
+
+model:
+  backbone:
+    # Optional real DINOv3 ViT-B/14 backbone: requires timm (and pretrained weights).
+    # Set type: tiny_vit for a dependency-free but non-pretrained check.
+    type: dinov3_vitb14
+    model_name: vit_base_patch14_dinov3
+    pretrained: true
+    image_size: 320
+    patch_size: 14
+  cnn_base: 32
+  fuse_dim: 128
+  fusion_heads: 4
+  dropout: 0.0
+  branches:
+    S: 2.0
+    M: 1.0
+    H: 0.5
+
+losses:
+  lambda_c: 0.3
+  lambda_m: 0.5
+  consistency_norm: l1
+  fb_iterations: 30
+
+screening:
+  enabled: true
+
+scheduler:
+  sigma_n: 0.2
+  beta: 0.0125
+  latency_budget_ms: 16.6
+  branch_latencies_ms:
+    S: 6.0
+    M: 9.5
+    H: 15.0
+  flow_iterations: 30
+
+train:
+  source_epochs: 50
+  self_epochs: 10
+  batch_size: 8           # 8 paired samples = 16 images per source-domain step
+  self_batch_size: 16     # 16 unlabeled target frames per self-training step
+  lr: 0.001               # AdamW, cosine annealing
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  output_dir: outputs/water_a100
+  source_ckpt: outputs/water_a100/source.pt
+  target_ckpt: outputs/water_a100/target.pt
